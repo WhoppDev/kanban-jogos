@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban de Desenvolvimento de Jogos</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:rgba(23,26,34,.92); --panel2:#20242f; --border:#2c3242;
+    --text:#eef0f6; --muted:#9aa3b8; --accent:#7c9aff;
+    --alta:#ff6b63; --media:#e8b93e; --baixa:#4cc38a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(900px 480px at 12% -10%, rgba(124,154,255,.20), transparent 60%),
+      radial-gradient(800px 420px at 95% -5%, rgba(167,113,247,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 115%, rgba(86,212,221,.10), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; min-height:100vh;
+  }
+  .hero{
+    padding:30px 22px 20px;
+    background:linear-gradient(120deg, rgba(124,154,255,.20), rgba(167,113,247,.14) 45%, rgba(86,212,221,.10));
+    border-bottom:1px solid var(--border);
+  }
+  .hero h1{font-size:27px; font-weight:700; letter-spacing:.01em;}
+  .hero p{color:var(--muted); font-size:14px; margin-top:5px;}
+  .stats{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .stat{background:rgba(11,13,18,.55); border:1px solid var(--border); border-radius:12px; padding:9px 15px; min-width:110px;}
+  .stat b{font-size:19px; display:block;}
+  .stat span{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em;}
+  .bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 22px 2px;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap;}
+  .tab{background:var(--panel); border:1px solid var(--border); color:var(--text); padding:8px 16px; border-radius:999px; cursor:pointer; font-size:14px; transition:.15s;}
+  .tab.active{background:linear-gradient(120deg,#5b83ff,#9a6bff); border-color:transparent; color:#fff; font-weight:700; box-shadow:0 4px 18px rgba(124,108,255,.35);}
+  .tab:hover{transform:translateY(-1px);}
+  .toolbar{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{background:var(--panel); border:1px solid var(--border); color:var(--text); padding:8px 13px; border-radius:9px; cursor:pointer; font-size:13px;}
+  .btn:hover{filter:brightness(1.25);}
+  .btn.primary{background:linear-gradient(120deg,#5b83ff,#9a6bff); border-color:transparent; color:#fff; font-weight:600;}
+  .btn.danger{background:#4a201d; border-color:#6e2b26;}
+  .hint{padding:8px 22px 4px; color:var(--muted); font-size:12.5px;}
+  #board{display:flex; gap:14px; padding:14px 22px 26px; overflow-x:auto; align-items:flex-start; scroll-snap-type:x proximity;}
+  .col{background:var(--panel); border:1px solid var(--border); border-top:3px solid var(--cc,#3a4157); border-radius:14px; width:276px; min-width:276px; scroll-snap-align:start; display:flex; flex-direction:column; max-height:calc(100vh - 235px); backdrop-filter:blur(4px);}
+  .col.drag{outline:2px dashed var(--accent); outline-offset:-6px;}
+  .col-head{padding:13px 14px 8px; display:flex; align-items:center; gap:8px;}
+  .col-head h2{font-size:13.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); flex:1; cursor:pointer;}
+  .count{background:var(--panel2); border:1px solid var(--border); border-radius:20px; padding:1px 9px; font-size:12px; color:var(--muted);}
+  .cards{padding:4px 10px 10px; overflow-y:auto; display:flex; flex-direction:column; gap:9px; min-height:40px;}
+  .card{background:linear-gradient(180deg,#232836,#1d212d); border:1px solid var(--border); border-left:4px solid var(--tc,#888); border-radius:11px; padding:11px 12px; cursor:grab; transition:.15s; box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .card:hover{transform:translateY(-2px); border-color:var(--accent); box-shadow:0 8px 20px rgba(0,0,0,.35);}
+  .card h3{font-size:14px; font-weight:600; line-height:1.35; margin-bottom:7px;}
+  .card p{font-size:12.5px; color:var(--muted); line-height:1.45; margin-bottom:8px; white-space:pre-wrap;}
+  .badges{display:flex; flex-wrap:wrap; gap:5px; align-items:center;}
+  .badge{font-size:11px; padding:2px 8px; border-radius:20px; font-weight:700; color:#10131a;}
+  .meta{font-size:11.5px; color:var(--muted); border:1px solid var(--border); padding:2px 7px; border-radius:20px;}
+  .prio-Alta{color:var(--alta); border-color:var(--alta);}
+  .prio-Média{color:var(--media); border-color:var(--media);}
+  .prio-Baixa{color:var(--baixa); border-color:var(--baixa);}
+  .addcard{margin:0 10px 12px; padding:9px; border:1px dashed var(--border); border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; font-size:13px;}
+  .addcard:hover{color:var(--text); border-color:var(--accent);}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  .modal-bg.open{display:flex;}
+  .modal{background:#171a22; border:1px solid var(--border); border-radius:16px; width:470px; max-width:100%; max-height:92vh; overflow-y:auto; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.5);}
+  .modal h2{font-size:16px; margin-bottom:6px;}
+  .modal label{display:block; font-size:12.5px; color:var(--muted); margin:11px 0 4px;}
+  .modal input,.modal select,.modal textarea{width:100%; background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;}
+  .modal textarea{min-height:84px; resize:vertical;}
+  .row{display:flex; gap:10px;} .row>div{flex:1;}
+  .modal-actions{display:flex; gap:8px; margin-top:18px; flex-wrap:wrap;}
+  .modal-actions .spacer{flex:1;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🎮 Kanban de Desenvolvimento de Jogos</h1>
+  <p>ANIMAGI, Mad-Dodge e os próximos projetos da Ludaris — um quadro só, sempre à mão.</p>
+  <div class="stats" id="stats"></div>
+</div>
+<div class="bar">
+  <div class="tabs" id="tabs"></div>
+  <div class="toolbar">
+    <button class="btn" id="btnNewProject">+ Projeto</button>
+    <button class="btn" id="btnExport">Exportar JSON</button>
+    <button class="btn" id="btnImport">Importar JSON</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+    <button class="btn danger" id="btnReset">Restaurar inicial</button>
+  </div>
+</div>
+<p class="hint">Arraste os cartões entre as colunas (ou abra o cartão e troque a coluna). Tudo fica salvo neste navegador. Exporte o JSON de vez em quando como cópia de segurança.</p>
+<main id="board"></main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Cartão</h2>
+    <label>Título</label>
+    <input id="fTitle" type="text">
+    <label>Descrição</label>
+    <textarea id="fDesc"></textarea>
+    <div class="row">
+      <div><label>Tipo</label><select id="fType"></select></div>
+      <div><label>Prioridade</label><select id="fPrio"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Tamanho</label><select id="fSize"></select></div>
+      <div><label>Responsável</label><select id="fOwner"></select></div>
+    </div>
+    <label>Coluna</label>
+    <select id="fCol"></select>
+    <div class="modal-actions">
+      <button class="btn danger" id="btnDelete">Excluir</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCancel">Cancelar</button>
+      <button class="btn primary" id="btnSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES = {"Mecânica":"#a371f7","Arte":"#f778ba","Áudio":"#ffa657","Rede":"#79c0ff","UI":"#56d4dd","Bug":"#ff7b72","Performance":"#e3b341","Conteúdo":"#7ee787","Ferramenta":"#b8c0cc"};
+const COLCOLORS = ["#6e7686","#bc8cff","#58a6ff","#e8b93e","#4cc38a"];
+const PRIOS = ["Alta","Média","Baixa"];
+const SIZES = ["P","M","G"];
+const OWNERS = ["Jonathan","Claude","Jonas"];
+const DEFAULT_COLS = ["Backlog","Design","Em produção","Em teste","Pronto"];
+const KEY = "kanbanJogosV1";
+
+function seed(){
+  return {
+    active: "ANIMAGI",
+    projects: {
+      "ANIMAGI": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Implantar Git LFS e tirar os binários pesados do histórico", ty:"Ferramenta", pr:"Alta", sz:"G", ow:"Jonathan", d:"Master.bank (62 MB), TerrainData das ilhas e vídeos estão versionados sem LFS (~540 MB). Adotar LFS daqui pra frente; reescrever histórico só com o Jonas alinhado.", c:0},
+        {t:"Escrever o README do projeto", ty:"Conteúdo", pr:"Média", sz:"P", ow:"Jonathan", d:"Hoje o README é só '# ANIMAGI'. Documentar como abrir, stack e estrutura.", c:0},
+        {t:"Quebrar as classes gigantes", ty:"Performance", pr:"Média", sz:"G", ow:"Claude", d:"SpellController (2.634 linhas), MissionManager, AiDirectorManager e outros monolitos. Dividir por responsabilidade, sem mudar comportamento.", c:0},
+        {t:"Corrigir pastas com typo e duplicadas por caixa", ty:"Ferramenta", pr:"Baixa", sz:"M", ow:"Claude", d:"EnemyDATA × EnemyData (dados divididos entre as duas!), Achievmet, Igrediente, Enviroment. Unificar dentro do Unity pra não quebrar referências.", c:0},
+        {t:"Trocar as texturas placeholder 'Trocar'", ty:"Arte", pr:"Média", sz:"M", ow:"Jonathan", d:"~13,3 MB de texturas marcadas como placeholder + pasta IA_TrocaNecessária.", c:0},
+        {t:"Decidir o destino dos sistemas NOVO × antigos", ty:"Mecânica", pr:"Alta", sz:"M", ow:"Jonathan", d:"NOVOSistema, NOVOSDirector, Network/Novos, NOVAS Potions, Lobby_Novo convivem com os antigos. Definir qual é o oficial de cada sistema e aposentar o outro.", c:1},
+        {t:"Faxina do código de debug esquecido", ty:"Bug", pr:"Alta", sz:"P", ow:"Claude", d:"6 scripts nível A confirmados (EndGameStatsDebugProbe e cia.). Relatório completo no cofre Obsidian.", c:3},
+        {t:"Análise completa do repositório", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Análise de 26/12/2026 em blocos no cofre Obsidian (Projetos/ANIMAGI).", c:4},
+        {t:"Relatório de faxina do repositório", ty:"Ferramenta", pr:"Alta", sz:"M", ow:"Claude", d:"Relatório só-leitura de 26/12/2026: candidatos por nível de confiança + ordem de execução em 11 passos. Está no cofre Obsidian.", c:4}
+      ]},
+      "Mad-Dodge": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Travessia", ty:"Mecânica", pr:"Média", sz:"M", ow:"Claude", d:"Frente em andamento com o Claude do Mad-Dodge (notas no cofre, 25–26/12).", c:2},
+        {t:"Empurrar e dano", ty:"Mecânica", pr:"Média", sz:"M", ow:"Claude", d:"Frente em andamento com o Claude do Mad-Dodge (notas no cofre, 26/12).", c:2}
+      ]}
+    }
+  };
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || seed(); }
+catch(e){ state = seed(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+let editing = null;
+function proj(){ return state.projects[state.active]; }
+
+function render(){
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  Object.keys(state.projects).forEach(name=>{
+    const b = document.createElement("button");
+    b.className = "tab" + (name===state.active ? " active" : "");
+    b.textContent = name;
+    b.onclick = ()=>{ state.active = name; save(); render(); };
+    b.ondblclick = ()=>{
+      if(confirm("Excluir o projeto " + name + " e todos os cartões dele?")){
+        delete state.projects[name];
+        state.active = Object.keys(state.projects)[0] || "";
+        save(); render();
+      }
+    };
+    tabs.appendChild(b);
+  });
+
+  const stats = document.getElementById("stats");
+  stats.innerHTML = "";
+  const P0 = proj();
+  if(P0){
+    const total = P0.cards.length;
+    const doing = P0.cards.filter(c=>c.c===2).length;
+    const testing = P0.cards.filter(c=>c.c===3).length;
+    const done = P0.cards.filter(c=>c.c===P0.cols.length-1).length;
+    [["Cartões", total],["Em produção", doing],["Em teste", testing],["Prontos", done]].forEach(([label, n])=>{
+      const d = document.createElement("div"); d.className = "stat";
+      d.innerHTML = "<b></b><span></span>";
+      d.querySelector("b").textContent = n;
+      d.querySelector("span").textContent = label;
+      stats.appendChild(d);
+    });
+  }
+
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  if(!state.active || !P0){ board.innerHTML = "<p style='color:var(--muted)'>Nenhum projeto. Crie um com o botão + Projeto.</p>"; return; }
+  const P = P0;
+  P.cols.forEach((colName, ci)=>{
+    const col = document.createElement("section");
+    col.className = "col";
+    col.style.setProperty("--cc", COLCOLORS[ci % COLCOLORS.length]);
+    const head = document.createElement("div"); head.className = "col-head";
+    const h = document.createElement("h2"); h.textContent = colName;
+    h.title = "Duplo clique para renomear";
+    h.ondblclick = ()=>{
+      const novo = prompt("Nome da coluna:", colName);
+      if(novo && novo.trim()){ P.cols[ci] = novo.trim(); save(); render(); }
+    };
+    const cnt = document.createElement("span"); cnt.className = "count";
+    cnt.textContent = P.cards.filter(c=>c.c===ci).length;
+    head.appendChild(h); head.appendChild(cnt);
+    col.appendChild(head);
+
+    const wrap = document.createElement("div"); wrap.className = "cards";
+    P.cards.forEach((card, idx)=>{
+      if(card.c !== ci) return;
+      const el = document.createElement("article");
+      el.className = "card"; el.draggable = true;
+      el.style.setProperty("--tc", TYPES[card.ty] || "#888");
+      el.innerHTML = "<h3></h3>" + (card.d ? "<p></p>" : "") + "<div class='badges'></div>";
+      el.querySelector("h3").textContent = card.t;
+      if(card.d) el.querySelector("p").textContent = card.d;
+      const badges = el.querySelector(".badges");
+      const bt = document.createElement("span"); bt.className = "badge"; bt.style.background = TYPES[card.ty] || "#888"; bt.textContent = card.ty;
+      const bp = document.createElement("span"); bp.className = "meta prio-" + card.pr; bp.textContent = card.pr;
+      const bs = document.createElement("span"); bs.className = "meta"; bs.textContent = "Tam. " + card.sz;
+      const bo = document.createElement("span"); bo.className = "meta"; bo.textContent = card.ow;
+      badges.append(bt, bp, bs, bo);
+      el.onclick = ()=> openModal(idx);
+      el.ondragstart = (e)=>{ e.dataTransfer.setData("text/plain", String(idx)); };
+      wrap.appendChild(el);
+    });
+    col.appendChild(wrap);
+
+    col.ondragover = (e)=>{ e.preventDefault(); col.classList.add("drag"); };
+    col.ondragleave = ()=> col.classList.remove("drag");
+    col.ondrop = (e)=>{
+      e.preventDefault(); col.classList.remove("drag");
+      const idx = Number(e.dataTransfer.getData("text/plain"));
+      if(!isNaN(idx) && P.cards[idx]){ P.cards[idx].c = ci; save(); render(); }
+    };
+
+    const add = document.createElement("button");
+    add.className = "addcard"; add.textContent = "+ Novo cartão";
+    add.onclick = ()=> openModal(null, ci);
+    col.appendChild(add);
+    board.appendChild(col);
+  });
+}
+
+function fillSelect(id, items, val){
+  const s = document.getElementById(id);
+  s.innerHTML = "";
+  items.forEach(i=>{ const o = document.createElement("option"); o.value = i; o.textContent = i; s.appendChild(o); });
+  if(val !== undefined) s.value = val;
+}
+
+function openModal(idx, colIdx){
+  const P = proj();
+  editing = (idx === null) ? {novo:true} : {idx: idx};
+  const card = (idx === null) ? {t:"", d:"", ty:"Mecânica", pr:"Média", sz:"M", ow:"Jonathan", c: colIdx||0} : P.cards[idx];
+  document.getElementById("modalTitle").textContent = (idx === null) ? "Novo cartão" : "Editar cartão";
+  document.getElementById("fTitle").value = card.t;
+  document.getElementById("fDesc").value = card.d || "";
+  fillSelect("fType", Object.keys(TYPES), card.ty);
+  fillSelect("fPrio", PRIOS, card.pr);
+  fillSelect("fSize", SIZES, card.sz);
+  fillSelect("fOwner", OWNERS, card.ow);
+  fillSelect("fCol", P.cols, P.cols[card.c]);
+  document.getElementById("btnDelete").style.display = (idx === null) ? "none" : "";
+  document.getElementById("modalBg").classList.add("open");
+}
+function closeModal(){ document.getElementById("modalBg").classList.remove("open"); }
+
+document.getElementById("btnSave").onclick = ()=>{
+  const P = proj();
+  const data = {
+    t: document.getElementById("fTitle").value.trim(),
+    d: document.getElementById("fDesc").value.trim(),
+    ty: document.getElementById("fType").value,
+    pr: document.getElementById("fPrio").value,
+    sz: document.getElementById("fSize").value,
+    ow: document.getElementById("fOwner").value,
+    c: P.cols.indexOf(document.getElementById("fCol").value)
+  };
+  if(!data.t){ alert("Dá um título pro cartão."); return; }
+  if(editing.novo) P.cards.push(data); else P.cards[editing.idx] = data;
+  save(); closeModal(); render();
+};
+document.getElementById("btnDelete").onclick = ()=>{
+  if(editing.idx !== undefined && confirm("Excluir este cartão?")){
+    proj().cards.splice(editing.idx, 1); save(); closeModal(); render();
+  }
+};
+document.getElementById("btnCancel").onclick = closeModal;
+document.getElementById("modalBg").onclick = (e)=>{ if(e.target.id === "modalBg") closeModal(); };
+
+document.getElementById("btnNewProject").onclick = ()=>{
+  const name = prompt("Nome do novo projeto:");
+  if(!name || !name.trim()) return;
+  const n = name.trim();
+  if(state.projects[n]){ alert("Já existe um projeto com esse nome."); return; }
+  state.projects[n] = {cols: DEFAULT_COLS.slice(), cards: []};
+  state.active = n; save(); render();
+};
+document.getElementById("btnExport").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kanban-jogos-backup.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("btnImport").onclick = ()=> document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(!data.projects) throw new Error("formato");
+      state = data; save(); render();
+      alert("Backup importado.");
+    }catch(err){ alert("Arquivo inválido."); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+};
+document.getElementById("btnReset").onclick = ()=>{
+  if(confirm("Restaurar o quadro inicial? Isso apaga as suas alterações locais.")){
+    state = seed(); save(); render();
+  }
+};
+
+save();
+render();
+</script>
+</body>
+</html>
