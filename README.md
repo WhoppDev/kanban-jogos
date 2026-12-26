@@ -1,6 +1,6 @@
 # Kanban de Desenvolvimento de Jogos
 
-Quadro Kanban dos projetos do Jonathan (ANIMAGI, Mad-Dodge e os próximos), em **um único arquivo HTML** — sem servidor, sem instalação.
+Quadro Kanban dos projetos do Jonathan — **ANIMAGI, Mad-Dodge, SocietyLab, NoFreeSample, HALEL 3D e QwenLab** — em **um único arquivo HTML**, sem servidor e sem instalação. Os cartões iniciais refletem o estado registrado no cofre Obsidian (`obsidian-vault-Whopp`).
 
 ## Como abrir
 

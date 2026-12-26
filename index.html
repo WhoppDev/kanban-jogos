@@ -124,7 +124,7 @@ const PRIOS = ["Alta","Média","Baixa"];
 const SIZES = ["P","M","G"];
 const OWNERS = ["Jonathan","Claude","Jonas"];
 const DEFAULT_COLS = ["Backlog","Design","Em produção","Em teste","Pronto"];
-const KEY = "kanbanJogosV1";
+const KEY = "kanbanJogosV2";
 
 function seed(){
   return {
@@ -142,13 +142,38 @@ function seed(){
         {t:"Relatório de faxina do repositório", ty:"Ferramenta", pr:"Alta", sz:"M", ow:"Claude", d:"Relatório só-leitura de 26/12/2026: candidatos por nível de confiança + ordem de execução em 11 passos. Está no cofre Obsidian.", c:4}
       ]},
       "Mad-Dodge": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Fazer commit do trabalho desde 25/12", ty:"Ferramenta", pr:"Alta", sz:"P", ow:"Claude", d:"Segundo o cofre (26/12): tudo desde 25/12 está só na árvore de trabalho, sem commit. Risco de perder trabalho.", c:0},
         {t:"Travessia", ty:"Mecânica", pr:"Média", sz:"M", ow:"Claude", d:"Frente em andamento com o Claude do Mad-Dodge (notas no cofre, 25–26/12).", c:2},
-        {t:"Empurrar e dano", ty:"Mecânica", pr:"Média", sz:"M", ow:"Claude", d:"Frente em andamento com o Claude do Mad-Dodge (notas no cofre, 26/12).", c:2}
+        {t:"Empurrar e dano", ty:"Mecânica", pr:"Média", sz:"M", ow:"Claude", d:"Frente em andamento com o Claude do Mad-Dodge (notas no cofre, 26/12).", c:2},
+        {t:"Enfeites da estrada, inimigos novos e combate", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Em construção, segundo a Visão geral do cofre (26/12).", c:2},
+        {t:"Partida completa: começo, meio e fim", ty:"Mecânica", pr:"Alta", sz:"G", ow:"Claude", d:"Cair, levantar, derrota e vitória. Passou em teste automático com 1 jogador e com 2 (anfitrião + convidado, 60 ms de atraso).", c:3},
+        {t:"Jogar com pessoas de verdade", ty:"Conteúdo", pr:"Alta", sz:"M", ow:"Jonathan", d:"Falta o teste humano — hoje só há teste automático (cofre, 26/12).", c:3},
+        {t:"Mapa otimizado e visual por trecho", ty:"Performance", pr:"Média", sz:"M", ow:"Claude", d:"Cada trecho com visual próprio; o mapa desenha 7× menos triângulos. Eventos e tela da partida prontos.", c:4}
+      ]},
+      "SocietyLab": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Versão Rust: ganhar tudo que o 008 tem, sem perder o que já tem a mais", ty:"Ferramenta", pr:"Alta", sz:"G", ow:"Claude", d:"Decisão do Jonathan (26/12, no cofre): o planeta em Rust terá tudo que o do 008 tem, melhor quando der. A 008 (JS) é hoje a linha mais completa e serve de referência.", c:2},
+        {t:"Manter a 008 (JS) como referência completa", ty:"Ferramenta", pr:"Média", sz:"M", ow:"Claude", d:"Linha antiga e mais completa; o cofre organiza o projeto em duas pastas: 008/ e Rust/, cada uma com sua Visão geral.", c:2},
+        {t:"Portar os temas do 008 pro Rust, bloco a bloco", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Conhecimento em notas por tema no cofre (ex.: Rust — Mecânicas), atualizando a nota existente em vez de criar outra.", c:0}
+      ]},
+      "NoFreeSample": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Testar em jogo o que está marcado como pendente", ty:"Conteúdo", pr:"Média", sz:"M", ow:"Jonathan", d:"Regra do projeto no cofre: o que não foi testado em jogo fica como pendente ou inferência. Detalhes em 'NoFreeSample — Estado atual e pendências'.", c:0},
+        {t:"Fazer a voz funcionar (Vivox + FMOD)", ty:"Áudio", pr:"Média", sz:"M", ow:"Claude", d:"Bloco 'NoFreeSample — Voz' no cofre registra o que falta pra voz funcionar.", c:2},
+        {t:"Análise completa do jogo registrada no cofre", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Primeira análise em 25/12/2026, organizada em blocos temáticos no cofre. Jogo cooperativo de física e comédia numa feira livre brasileira, 1 a 4 jogadores, Unity com rede.", c:4}
+      ]},
+      "HALEL 3D": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Carnaval 2027: produzir em janeiro", ty:"Conteúdo", pr:"Média", sz:"M", ow:"Jonathan", d:"Carnaval 08–09/02/2027 (pré-Carnaval 30–31/01). Peças prontas em janeiro pra vender no fim do mês.", c:0},
+        {t:"Porta-lata de praia: decidir o teste de impressão", ty:"Ferramenta", pr:"Média", sz:"P", ow:"Jonathan", d:"Especificação pronta (copo 74 mm, espeto rosqueado 180 mm, PETG). Decisão pendente: imprimir o teste agora ou depois do Réveillon.", c:0},
+        {t:"Volta às Aulas: anúncios no ar até ~10/01", ty:"Conteúdo", pr:"Alta", sz:"M", ow:"Jonathan", d:"Pico de compra na 2ª quinzena de janeiro. Tag Mochila e Marcador com nome são os produtos da janela.", c:2},
+        {t:"Pesquisa de mercado diária (09:00)", ty:"Conteúdo", pr:"Baixa", sz:"P", ow:"Claude", d:"Relatório automático toda manhã no WhatsApp: tendências, preços e janelas comerciais.", c:2}
+      ]},
+      "QwenLab": { cols: DEFAULT_COLS.slice(), cards: [
+        {t:"Regra geral das personas (instrucao_geral)", ty:"Ferramenta", pr:"Média", sz:"P", ow:"Claude", d:"Uma regra visível no config pra todas as personas, com exceção declarada do Profundo — contra a 'regra fantasma'. Desenho pronto; implantação a confirmar.", c:0},
+        {t:"Modo voz: conversar falando e ouvindo", ty:"Áudio", pr:"Alta", sz:"M", ow:"Claude", d:"OmniVoice + faster-whisper embutidos no QwenLab (sem app separado). Perfis de voz salvos em vozes/<nome>/.", c:2},
+        {t:"Modo voz mais rápido e modelos no SSD", ty:"Performance", pr:"Média", sz:"M", ow:"Claude", d:"Registrado no cofre em 26/12/2026.", c:4}
       ]}
     }
   };
 }
-
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)) || seed(); }
 catch(e){ state = seed(); }
