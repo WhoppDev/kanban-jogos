@@ -153,6 +153,7 @@ function seed(){
       "SocietyLab": { cols: DEFAULT_COLS.slice(), cards: [
         {t:"Versão Rust: ganhar tudo que o 008 tem, sem perder o que já tem a mais", ty:"Ferramenta", pr:"Alta", sz:"G", ow:"Claude", d:"Decisão do Jonathan (26/12, no cofre): o planeta em Rust terá tudo que o do 008 tem, melhor quando der. A 008 (JS) é hoje a linha mais completa e serve de referência.", c:2},
         {t:"Manter a 008 (JS) como referência completa", ty:"Ferramenta", pr:"Média", sz:"M", ow:"Claude", d:"Linha antiga e mais completa; o cofre organiza o projeto em duas pastas: 008/ e Rust/, cada uma com sua Visão geral.", c:2},
+        {t:"Interação do público na live (ponte TikTok)", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Desenho no cofre (SocietyLab — Interação do público): audiência entra como fenômeno percebível via Observador → Mundo, sem destruir o mundo. Falta construir a ponte (TIKTOK-LIVE-001) na base atual. Gargalo: legibilidade (cartão do habitante).", c:1},
         {t:"Portar os temas do 008 pro Rust, bloco a bloco", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Conhecimento em notas por tema no cofre (ex.: Rust — Mecânicas), atualizando a nota existente em vez de criar outra.", c:0}
       ]},
       "NoFreeSample": { cols: DEFAULT_COLS.slice(), cards: [
@@ -357,6 +358,20 @@ document.getElementById("btnReset").onclick = ()=>{
     state = seed(); save(); render();
   }
 };
+
+
+(function(){
+  try{
+    if(!state.flags) state.flags = {};
+    if(!state.flags.interacaoPublico){
+      var P = state.projects["SocietyLab"];
+      if(P && !P.cards.some(function(c){ return c.t.indexOf("Interação do público") === 0; })){
+        P.cards.push({t:"Interação do público na live (ponte TikTok)", ty:"Conteúdo", pr:"Média", sz:"G", ow:"Claude", d:"Desenho no cofre (SocietyLab — Interação do público): audiência entra como fenômeno percebível via Observador → Mundo, sem destruir o mundo. Falta construir a ponte (TIKTOK-LIVE-001) na base atual. Gargalo: legibilidade (cartão do habitante).", c:1});
+      }
+      state.flags.interacaoPublico = true;
+    }
+  }catch(e){}
+})();
 
 save();
 render();
